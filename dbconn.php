@@ -4,19 +4,36 @@
 	$pass = "";
 	$db = "adecki";
 	$charset = "utf8mb4";
-	$port = 3307; //comment this line and remove from $dsn if personal computer
 
-	$dsn = "mysql:host=$host;dbname=$db;charset=$charset;port=$port";
+	// Tries the normal port first, then the school one, so everyone can use the same file
+	$ports = [3306, 3307];
+
 	$attributes = [
 		PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-		PDO::ATTR_DEFAULT_FETCH_MODE => PDO:: FETCH_ASSOC,
+		PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
 		PDO::ATTR_EMULATE_PREPARES => false
 	];
 
-	try {
-		$pdo = new PDO($dsn, $user, $pass, $attributes);		
-	} catch (PDOException $e) {
-		die("Connection Failed..." . $e->getmessage());
+	$showErrors = false;
+
+	$pdo = null;
+	$lastError = "";
+
+	foreach ($ports as $port) {
+		try {
+			$dsn = "mysql:host=$host;dbname=$db;charset=$charset;port=$port";
+			$pdo = new PDO($dsn, $user, $pass, $attributes);
+			break;
+		} catch (PDOException $e) {
+			$lastError = $e->getMessage();
+		}
 	}
 
+	if (!$pdo) {
+		error_log("DB connection failed: " . $lastError);
+		http_response_code(500);
+		die($showErrors
+			? "Connection Failed..." . $lastError
+			: "Sorry, the system is unavailable right now. Please try again later.");
+	}
 ?>

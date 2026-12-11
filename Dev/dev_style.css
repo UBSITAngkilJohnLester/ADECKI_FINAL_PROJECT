@@ -241,6 +241,27 @@ body.dashboard {
     scrollbar-color: #9be359 #fffdf0;
     scrollbar-width: auto;
 }
+
+textarea {
+    width: 100%;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 22px;
+    color: inherit;
+    background: #fff;
+    border: 3px solid #2f3b1c;
+    border-radius: 0;
+    resize: vertical;
+}
+textarea:focus { outline: 3px solid #e8862e; outline-offset: 2px; }
+
+.card.wide { max-width: 560px; }
+
+.time-inputs { display: flex; gap: 6px; align-items: center; }
+.time-inputs input { text-align: center; padding: 8px 4px; }
+
+td.wrap { white-space: pre-wrap; }
+
 .panel::-webkit-scrollbar { width: 18px; }
 .panel::-webkit-scrollbar-track { background: #fffdf0; border-left: 4px solid #2f3b1c; }
 .panel::-webkit-scrollbar-thumb { background: #9be359; border: 3px solid #2f3b1c; }
@@ -249,3 +270,17 @@ body.dashboard {
 .panel .section + .section { border-top: 4px solid #2f3b1c; }
 .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
 .section-head h2 { margin: 0; }
+button.danger { background: #ff9d8f; box-shadow: 4px 4px 0 #9c2516; }
+button.danger:hover { background: #ffb8ad; }
+/* ===== Search / filter bar ===== */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.filters input, .filters select { width: auto; flex: 1 1 150px; font-size: 18px; padding: 6px 10px; }
+.filters label.f { display: flex; align-items: center; gap: 6px; font-size: 18px; flex: 1 1 190px; }
+.filters button { padding: 4px 18px; font-size: 20px; }
+/* ===== Audience stats ===== */
+.stat-cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.stat-card { flex: 1 1 150px; padding: 10px 14px; text-align: center; background: #fff; border: 3px solid #2f3b1c; }
+.stat-card .num { font-family: "Silkscreen", monospace; font-size: 22px; color: #558022; }
+.stat-card .lbl { font-size: 18px; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.stats-grid h3 { margin: 0 0 6px; font-family: "Silkscreen", monospace; font-size: 14px; color: #558022; }

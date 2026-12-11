@@ -1,6 +1,7 @@
 <?php
 session_start();
 include "dbconn.php";
+require_once "search_helper.php";   // gives us GAME_GENRES, the same genre list the developers use
 
 $error = "";
 $role  = $_POST['role'] ?? "";
@@ -41,20 +42,20 @@ if (isset($_POST['register_btn'])) {
     } else if ($role == "Tester") {
         $username = trim($_POST['tester_username'] ?? "");
         $gender   = $_POST['gender'] ?? "";
-        $genre    = trim($_POST['genre'] ?? "");
+        $genre    = $_POST['genre'] ?? "";
         // these return false if the input is not a whole number in range
         $hours    = filter_var($_POST['playtime'] ?? "", FILTER_VALIDATE_INT, ["options" => ["min_range" => 0, "max_range" => 168]]);
         $age      = filter_var($_POST['age'] ?? "", FILTER_VALIDATE_INT, ["options" => ["min_range" => 1, "max_range" => 120]]);
 
-        if ($username == "" || $genre == "" || !in_array($gender, ["M", "F", "O"])) {
+        if ($username == "" || !in_array($genre, GAME_GENRES, true) || !in_array($gender, ["M", "F", "O"])) {
             $error = "Fill in all tester fields.";
         } else if ($hours === false) {
             $error = "Playtime must be a whole number of hours from 0 to 168.";
         } else if ($age === false) {
             $error = "Age must be a whole number from 1 to 120.";
         } else {
-      
-            $playtime = $hours . ":00:00";
+
+            $playtime = $hours;
 
             $stmt = $pdo->prepare("SELECT TesterID FROM tester WHERE TesterUsername = ?");
             $stmt->execute([$username]);
@@ -120,8 +121,8 @@ if (isset($_POST['register_btn'])) {
                     <input type="text" id="dev_engine" name="dev_engine" value="<?= old('dev_engine') ?>" placeholder="e.g. Godot" maxlength="20" required>
                 </div>
                 <div class="row">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" placeholder="Password" required>
+                    <label for="dev_password">Password</label>
+                    <input type="password" id="dev_password" name="password" placeholder="Password" required>
                 </div>
             </fieldset>
 
@@ -148,15 +149,18 @@ if (isset($_POST['register_btn'])) {
                 </div>
                 <div class="row">
                     <label for="genre">Genre</label>
-                    <input type="text" id="genre" name="genre" value="<?= old('genre') ?>" placeholder="e.g. RPG" maxlength="20" required>
+                    <select id="genre" name="genre" required>
+                        <option value="" disabled <?= ($_POST['genre'] ?? "") === "" ? "selected" : "" ?>>-- Select --</option>
+                        <?php foreach (GAME_GENRES as $g): ?>
+                            <option value="<?= htmlspecialchars($g) ?>" <?= ($_POST['genre'] ?? "") === $g ? "selected" : "" ?>><?= htmlspecialchars($g) ?></option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
                 <div class="row">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" placeholder="Password" required>
+                    <label for="tester_password">Password</label>
+                    <input type="password" id="tester_password" name="password" placeholder="Password" required>
                 </div>
             </fieldset>
-
-            
 
             <div class="actions">
                 <a href="index.php">Back</a>
@@ -166,7 +170,7 @@ if (isset($_POST['register_btn'])) {
     </main>
 
     <script>
- 
+
         function toggleFields() {
             var role = document.getElementById("role").value;
             var groups = { devFields: "Developer", testerFields: "Tester" };

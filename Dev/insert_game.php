@@ -1,28 +1,9 @@
 <?php
-	session_start();
+	require_once "../auth.php";
 	date_default_timezone_set('Asia/Manila');
 	require_once "../dbconn.php";
 
-	//if (!isset($_SESSION['DeveloperID'])) {
-	//	header("Location: login.php");
-	//	exit;
-	//}
-
-
-	if(isset($_POST['post'])) {
-		$Gametitle = $_POST['gametitle'];
-		$Genre = $_POST['genre'];
-		$DateReleased = date('Y-m-d');
-		$Platform = $_POST['platform'];
-		$DevID = $_SESSION['DeveloperID'] = 2; // set by the login file
-
-		$insert = "INSERT INTO game (GameTitle, Genre, DateReleased, Platform, DeveloperID) VALUES ('$Gametitle', '$Genre', '$DateReleased', '$Platform', '$DevID')";
-		mysqli_query($conn, $insert);
-}
-	if (($_SESSION['ROLE'] ?? '') !== 'Developer' || !isset($_SESSION['DEVELOPER_ID'])) {
-		header("Location: ../index.php");
-		exit;
-	}
+	require_developer();
 
 	$genres    = ['Adventure','Action','Metroid','RPG','Racing','Strategy','Sim','Horror','Puzzle','Sports'];
 	$platforms = ['PC','Xbox','PlayStation','Handheld Game Console','Mobile'];
@@ -36,6 +17,8 @@
 
 		if ($title === '' || !in_array($genre, $genres, true) || !in_array($platform, $platforms, true)) {
 			$message = "Please fill in every field.";
+		} else if (mb_strlen($title) > 50) {
+			$message = "Game title must be 50 characters or less.";
 		} else {
 			try {
 				$stmt = $pdo->prepare("INSERT INTO game (GameTitle, Genre, DateReleased, Platform, DeveloperID)
@@ -50,11 +33,10 @@
 				header("Location: index.php");
 				exit;
 			} catch (PDOException $e) {
-				$message = "Could not save the game: " . $e->getMessage();
+				$message = "Could not save the game. Please try again.";
 			}
 		}
 	}
-	function e($v){ return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -74,30 +56,26 @@
 		<form method="post">
 			<div class="row">
 				<label for="gametitle">Game Title</label>
-				<input type="text" id="gametitle" name="gametitle" value="<?= e($_POST['gametitle'] ?? '') ?>" required>
+				<input type="text" id="gametitle" name="gametitle" maxlength="50" value="<?= e($_POST['gametitle'] ?? '') ?>" required>
 			</div>
 			<div class="row">
 				<label for="genre">Game Genre</label>
 				<select id="genre" name="genre" required>
-					<option value="" selected disabled>Select a Genre</option>
+					<option value="" disabled <?= ($_POST['genre'] ?? '') === '' ? 'selected' : '' ?>>Select a Genre</option>
 					<?php foreach ($genres as $g): ?>
-						<option value="<?= e($g) ?>"><?= e($g) ?></option>
+						<option value="<?= e($g) ?>" <?= ($_POST['genre'] ?? '') === $g ? 'selected' : '' ?>><?= e($g) ?></option>
 					<?php endforeach; ?>
 				</select>
 			</div>
 			<div class="row">
 				<label for="platform">Platform</label>
 				<select id="platform" name="platform" required>
-					<option value="" selected disabled>Select a Platform</option>
+					<option value="" disabled <?= ($_POST['platform'] ?? '') === '' ? 'selected' : '' ?>>Select a Platform</option>
 					<?php foreach ($platforms as $p): ?>
-						<option value="<?= e($p) ?>"><?= e($p) ?></option>
+						<option value="<?= e($p) ?>" <?= ($_POST['platform'] ?? '') === $p ? 'selected' : '' ?>><?= e($p) ?></option>
 					<?php endforeach; ?>
 				</select>
 			</div>
-			<div class="row">
-                <label for="DateReleased">Released</label>
-                <input type="date" id="DateReleased" name="DateReleased" min="<?= date('Y-m-d') ?>" value="<?= e($game['DateReleased']) ?>" required>
-            </div>
 			<div class="actions">
 				<button type="submit" name="post">Post</button>
 				<a href="index.php" class="btn alt">Cancel</a>
